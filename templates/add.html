@@ -1,0 +1,77 @@
+{% extends "base.html" %}
+{% block title %}— Add Assignment{% endblock %}
+
+{% block content %}
+
+<div class="form-page">
+
+    {# Back link #}
+    <a href="{{ url_for('index') }}" class="back-link">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
+             stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+             aria-hidden="true" class="back-icon">
+            <line x1="19" y1="12" x2="5" y2="12"/>
+            <polyline points="12 19 5 12 12 5"/>
+        </svg>
+        Back to Dashboard
+    </a>
+
+    <div class="form-card">
+        <div class="form-card-header">
+            <h1 class="form-card-title">New Assignment</h1>
+            <p class="form-card-subtitle">Fill in the details below to track your assignment.</p>
+        </div>
+
+        {#
+          form action points to the add_assignment() function (POST /add).
+          All name= attributes match exactly what app.py reads with request.form.
+        #}
+        <form action="{{ url_for('add_assignment') }}" method="POST" class="assignment-form">
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="title" class="form-label">
+                        Assignment Title <span class="required-star">*</span>
+                    </label>
+                    <input type="text" id="title" name="title" required
+                           class="form-input"
+                           placeholder="e.g. Chapter 5 Exercises">
+                </div>
+
+                <div class="form-group">
+                    <label for="subject" class="form-label">
+                        Subject / Course <span class="required-star">*</span>
+                    </label>
+                    <input type="text" id="subject" name="subject" required
+                           class="form-input"
+                           placeholder="e.g. Mathematics">
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label for="due_date" class="form-label">
+                    Due Date <span class="required-star">*</span>
+                </label>
+                <input type="date" id="due_date" name="due_date" required
+                       class="form-input form-input-date">
+            </div>
+
+            <div class="form-group">
+                <label for="description" class="form-label">
+                    Notes <span class="form-label-hint">(optional)</span>
+                </label>
+                <textarea id="description" name="description" rows="4"
+                          class="form-textarea"
+                          placeholder="Any extra details about this assignment..."></textarea>
+            </div>
+
+            <div class="form-actions">
+                <button type="submit" class="btn btn-primary btn-lg">Save Assignment</button>
+                <a href="{{ url_for('index') }}" class="btn btn-secondary btn-lg">Cancel</a>
+            </div>
+
+        </form>
+    </div>
+</div>
+
+{% endblock %}

@@ -1,0 +1,776 @@
+/* ============================================================
+   style.css  —  Assignment Tracker  |  Dashboard Design
+   ============================================================
+   Organised into sections:
+     1.  CSS Variables (design tokens)
+     2.  Reset & base
+     3.  Navigation bar
+     4.  Page layout
+     5.  Stat cards
+     6.  Card & table wrapper
+     7.  Assignments table
+     8.  Status badges
+     9.  Buttons
+    10.  Forms (add / edit pages)
+    11.  Empty state
+    12.  Responsive overrides
+============================================================ */
+
+
+/* ============================================================
+   1. CSS VARIABLES — Design Tokens
+   Define every colour, radius, and shadow once here.
+   Change a value here and it updates everywhere instantly.
+   ------------------------------------------------------------------
+   Usage:  color: var(--clr-accent);
+   ============================================================ */
+:root {
+    /* Brand palette — navy/blue-violet */
+    --clr-accent:        #4f46e5;   /* indigo-600  — primary CTA blue */
+    --clr-accent-hover:  #4338ca;   /* indigo-700  — darker on hover  */
+    --clr-accent-muted:  #eef2ff;   /* indigo-50   — pale accent tint  */
+    --clr-accent-border: #c7d2fe;   /* indigo-200  — accent border     */
+
+    /* Page surfaces */
+    --clr-bg:            #f1f5f9;   /* slate-100  — page background    */
+    --clr-surface:       #ffffff;   /* pure white — cards, table       */
+    --clr-border:        #e2e8f0;   /* slate-200  — dividers           */
+
+    /* Text */
+    --clr-text:          #0f172a;   /* slate-900  — primary text       */
+    --clr-text-secondary:#475569;   /* slate-600  — secondary text     */
+    --clr-text-muted:    #94a3b8;   /* slate-400  — placeholder / hint */
+
+    /* Status colours */
+    --clr-pending-bg:    #fefce8;
+    --clr-pending-text:  #854d0e;
+    --clr-pending-ring:  #fde047;
+
+    --clr-done-bg:       #f0fdf4;
+    --clr-done-text:     #15803d;
+    --clr-done-ring:     #86efac;
+
+    --clr-overdue-bg:    #fff1f2;
+    --clr-overdue-text:  #be123c;
+
+    /* Stat card accent colours */
+    --clr-blue-icon:     #3b82f6;
+    --clr-blue-icon-bg:  #eff6ff;
+    --clr-amber-icon:    #f59e0b;
+    --clr-amber-icon-bg: #fffbeb;
+    --clr-green-icon:    #22c55e;
+    --clr-green-icon-bg: #f0fdf4;
+    --clr-red-icon:      #ef4444;
+    --clr-red-icon-bg:   #fff1f2;
+
+    /* Utility */
+    --radius-sm:   6px;
+    --radius-md:   10px;
+    --radius-lg:   14px;
+    --shadow-sm:   0 1px 2px rgba(0,0,0,0.06);
+    --shadow-md:   0 4px 6px -1px rgba(0,0,0,0.07), 0 2px 4px -2px rgba(0,0,0,0.05);
+    --shadow-lg:   0 10px 15px -3px rgba(0,0,0,0.07), 0 4px 6px -4px rgba(0,0,0,0.05);
+
+    /* Navbar height — used for main-content top padding */
+    --navbar-h:    60px;
+}
+
+
+/* ============================================================
+   2. RESET & BASE
+   box-sizing: border-box — padding is included in width/height,
+   not added on top of it. Much easier to reason about layouts.
+   ============================================================ */
+*, *::before, *::after {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    font-family: -apple-system, "Segoe UI", system-ui, sans-serif;
+    font-size: 15px;
+    line-height: 1.6;
+    color: var(--clr-text);
+    background-color: var(--clr-bg);
+    -webkit-font-smoothing: antialiased;
+}
+
+a { color: inherit; text-decoration: none; }
+
+
+/* ============================================================
+   3. NAVIGATION BAR
+   position: sticky — stays at top while scrolling.
+   backdrop-filter: blur — frosted-glass effect over page content.
+   ============================================================ */
+.navbar {
+    position: sticky;
+    top: 0;
+    z-index: 200;
+    height: var(--navbar-h);
+    background: rgba(255,255,255,0.92);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    border-bottom: 1px solid var(--clr-border);
+    box-shadow: var(--shadow-sm);
+}
+
+.navbar-inner {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 0 24px;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+/* Brand logo + wordmark */
+.navbar-brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-weight: 700;
+    font-size: 16px;
+    color: var(--clr-text);
+    letter-spacing: -0.2px;
+}
+.navbar-brand:hover { color: var(--clr-accent); }
+
+.brand-icon {
+    width: 22px;
+    height: 22px;
+    color: var(--clr-accent);
+    flex-shrink: 0;
+}
+
+.navbar-links {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.nav-link {
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--clr-text-secondary);
+    padding: 6px 14px;
+    border-radius: var(--radius-sm);
+    transition: color 0.15s, background-color 0.15s;
+}
+.nav-link:hover {
+    color: var(--clr-text);
+    background-color: var(--clr-bg);
+}
+
+/* "+ New Assignment" pill in the navbar */
+.nav-link-cta {
+    background-color: var(--clr-accent);
+    color: #fff;
+    padding: 7px 16px;
+    border-radius: var(--radius-sm);
+    font-size: 13px;
+}
+.nav-link-cta:hover {
+    background-color: var(--clr-accent-hover);
+    color: #fff;
+}
+
+
+/* ============================================================
+   4. PAGE LAYOUT
+   .main-content wraps everything below the navbar.
+   ============================================================ */
+.main-content {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 32px 24px 64px;
+}
+
+/* Page hero — title + subtitle + CTA button on the homepage */
+.page-hero {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 16px;
+    margin-bottom: 28px;
+    flex-wrap: wrap;
+}
+
+.page-title {
+    font-size: 26px;
+    font-weight: 800;
+    color: var(--clr-text);
+    letter-spacing: -0.5px;
+    line-height: 1.2;
+}
+
+.page-subtitle {
+    font-size: 14px;
+    color: var(--clr-text-secondary);
+    margin-top: 4px;
+}
+
+
+/* ============================================================
+   5. STAT CARDS
+   Four side-by-side cards that show counts at a glance.
+   display: grid with auto-fit lets them wrap responsively:
+   each card is at least 180px wide; the grid fills available space.
+   ============================================================ */
+.stat-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 16px;
+    margin-bottom: 28px;
+}
+
+.stat-card {
+    background: var(--clr-surface);
+    border: 1px solid var(--clr-border);
+    border-radius: var(--radius-lg);
+    padding: 20px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    box-shadow: var(--shadow-sm);
+    transition: box-shadow 0.15s, transform 0.15s;
+}
+.stat-card:hover {
+    box-shadow: var(--shadow-md);
+    transform: translateY(-1px);
+}
+
+/* Coloured icon circle */
+.stat-icon {
+    width: 44px;
+    height: 44px;
+    border-radius: var(--radius-md);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+.stat-icon svg { width: 20px; height: 20px; }
+
+.stat-icon-blue  { background: var(--clr-blue-icon-bg);  color: var(--clr-blue-icon);  }
+.stat-icon-amber { background: var(--clr-amber-icon-bg); color: var(--clr-amber-icon); }
+.stat-icon-green { background: var(--clr-green-icon-bg); color: var(--clr-green-icon); }
+.stat-icon-red   { background: var(--clr-red-icon-bg);   color: var(--clr-red-icon);   }
+
+.stat-body {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+}
+
+.stat-number {
+    font-size: 28px;
+    font-weight: 800;
+    line-height: 1;
+    color: var(--clr-text);
+    letter-spacing: -1px;
+}
+/* Red number when overdue count > 0 */
+.stat-overdue { color: var(--clr-red-icon); }
+
+.stat-label {
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--clr-text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    margin-top: 4px;
+}
+
+
+/* ============================================================
+   6. CARD — white surface wrapper used for the table
+   ============================================================ */
+.card {
+    background: var(--clr-surface);
+    border: 1px solid var(--clr-border);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-sm);
+    overflow: hidden;    /* keeps rounded corners on the table inside */
+}
+
+.card-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 16px 20px;
+    border-bottom: 1px solid var(--clr-border);
+}
+
+.card-title {
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--clr-text);
+}
+
+.card-count {
+    font-size: 12px;
+    color: var(--clr-text-muted);
+    background: var(--clr-bg);
+    border: 1px solid var(--clr-border);
+    padding: 2px 10px;
+    border-radius: 999px;
+}
+
+/* Horizontal scroll wrapper — allows table to scroll on small screens
+   without breaking the outer card's rounded corners */
+.table-scroll { overflow-x: auto; }
+
+
+/* ============================================================
+   7. ASSIGNMENTS TABLE
+   border-collapse: collapse — merges adjacent borders into one line.
+   ============================================================ */
+.assignments-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 14px;
+}
+
+.assignments-table thead {
+    background: var(--clr-bg);
+    border-bottom: 1px solid var(--clr-border);
+}
+
+.assignments-table thead th {
+    padding: 11px 16px;
+    text-align: left;
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.07em;
+    color: var(--clr-text-secondary);
+    white-space: nowrap;
+}
+
+.assignments-table tbody tr {
+    border-bottom: 1px solid var(--clr-border);
+    transition: background-color 0.1s;
+}
+.assignments-table tbody tr:last-child { border-bottom: none; }
+.assignments-table tbody tr:hover { background: #f8fafc; }
+
+.assignments-table tbody td {
+    padding: 14px 16px;
+    vertical-align: middle;
+}
+
+/* ── Title cell: stacks title above a muted description ── */
+.td-title-cell { max-width: 280px; }
+
+.assignment-title {
+    display: block;
+    font-weight: 600;
+    color: var(--clr-text);
+    line-height: 1.3;
+}
+
+.assignment-desc {
+    display: block;
+    font-size: 12px;
+    color: var(--clr-text-muted);
+    margin-top: 2px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;    /* "..." when description overflows */
+    max-width: 260px;
+}
+
+/* ── Subject pill ── */
+.subject-tag {
+    display: inline-block;
+    background: var(--clr-accent-muted);
+    color: var(--clr-accent);
+    border: 1px solid var(--clr-accent-border);
+    font-size: 12px;
+    font-weight: 600;
+    padding: 2px 10px;
+    border-radius: 999px;
+    white-space: nowrap;
+}
+
+/* ── Due date ── */
+.td-date { font-size: 13px; color: var(--clr-text-secondary); white-space: nowrap; }
+.date-overdue { color: var(--clr-overdue-text) !important; font-weight: 700; }
+
+/* ── Action buttons in table rows ── */
+.td-actions { white-space: nowrap; }
+.td-actions .btn { margin-right: 4px; }
+.td-actions .btn:last-child { margin-right: 0; }
+
+/* ── Row tinting for done / overdue status ── */
+.row-done { background: #f8fffe; }
+.row-done:hover { background: #f0fdf4 !important; }
+.row-done .assignment-title {
+    text-decoration: line-through;
+    color: var(--clr-text-muted);
+}
+
+.row-overdue { background: #fff8f8; }
+.row-overdue:hover { background: var(--clr-overdue-bg) !important; }
+
+
+/* ============================================================
+   8. STATUS BADGES
+   border-radius: 999px creates a fully rounded "pill" shape.
+   The class is built dynamically by Jinja2:
+     badge-pending  →  amber
+     badge-done     →  green
+   ============================================================ */
+.badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 3px 10px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    white-space: nowrap;
+}
+
+/* Small coloured dot before the text */
+.badge::before {
+    content: '';
+    display: inline-block;
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    flex-shrink: 0;
+}
+
+.badge-pending {
+    background: var(--clr-pending-bg);
+    color: var(--clr-pending-text);
+    border: 1px solid var(--clr-pending-ring);
+}
+.badge-pending::before { background: var(--clr-amber-icon); }
+
+.badge-done {
+    background: var(--clr-done-bg);
+    color: var(--clr-done-text);
+    border: 1px solid var(--clr-done-ring);
+}
+.badge-done::before { background: var(--clr-green-icon); }
+
+
+/* ============================================================
+   9. BUTTONS
+   BEM-style modifier pattern:
+     .btn            — base shared styles
+     .btn-primary    — indigo fill (save / add)
+     .btn-secondary  — grey outlined (cancel)
+     .btn-sm         — smaller size for table rows
+     .btn-lg         — larger size for forms
+     .btn-ghost      — subtle outline (Edit in table)
+     .btn-success    — green (Done in table)
+     .btn-danger     — red (Delete in table)
+   ============================================================ */
+.btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding: 8px 18px;
+    border-radius: var(--radius-sm);
+    font-size: 14px;
+    font-weight: 600;
+    font-family: inherit;
+    cursor: pointer;
+    text-decoration: none;
+    border: 1px solid transparent;
+    line-height: 1;
+    white-space: nowrap;
+    transition: background-color 0.15s, border-color 0.15s, color 0.15s, box-shadow 0.15s;
+}
+
+.btn-icon { width: 15px; height: 15px; flex-shrink: 0; }
+
+/* Primary — indigo fill */
+.btn-primary {
+    background: var(--clr-accent);
+    color: #fff;
+    border-color: var(--clr-accent);
+}
+.btn-primary:hover {
+    background: var(--clr-accent-hover);
+    border-color: var(--clr-accent-hover);
+    box-shadow: 0 0 0 3px rgba(79,70,229,0.18);
+}
+
+/* Secondary — white with border */
+.btn-secondary {
+    background: var(--clr-surface);
+    color: var(--clr-text-secondary);
+    border-color: var(--clr-border);
+}
+.btn-secondary:hover {
+    background: var(--clr-bg);
+    color: var(--clr-text);
+    border-color: #94a3b8;
+}
+
+/* Ghost — very subtle, for Edit in table rows */
+.btn-ghost {
+    background: transparent;
+    color: var(--clr-text-secondary);
+    border-color: var(--clr-border);
+    font-size: 12px;
+}
+.btn-ghost:hover {
+    background: var(--clr-bg);
+    color: var(--clr-text);
+}
+
+/* Success — green, for Done button */
+.btn-success {
+    background: var(--clr-done-bg);
+    color: var(--clr-done-text);
+    border-color: var(--clr-done-ring);
+    font-size: 12px;
+}
+.btn-success:hover {
+    background: #dcfce7;
+    border-color: #4ade80;
+}
+
+/* Danger — red, for Delete button */
+.btn-danger {
+    background: var(--clr-overdue-bg);
+    color: var(--clr-overdue-text);
+    border-color: #fecdd3;
+    font-size: 12px;
+}
+.btn-danger:hover {
+    background: #ffe4e6;
+    border-color: #fda4af;
+}
+
+/* Size modifiers */
+.btn-sm { padding: 5px 12px; font-size: 12px; }
+.btn-lg { padding: 11px 24px; font-size: 15px; }
+
+
+/* ============================================================
+   10. FORMS (Add Assignment / Edit Assignment pages)
+   ============================================================ */
+
+/* Page wrapper — centres the form card with breathing room */
+.form-page {
+    max-width: 720px;
+}
+
+/* Back link with arrow */
+.back-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--clr-text-secondary);
+    margin-bottom: 20px;
+    padding: 5px 10px 5px 6px;
+    border-radius: var(--radius-sm);
+    transition: color 0.15s, background-color 0.15s;
+}
+.back-link:hover {
+    color: var(--clr-accent);
+    background: var(--clr-accent-muted);
+}
+.back-icon { width: 15px; height: 15px; flex-shrink: 0; }
+
+/* White card that wraps the form */
+.form-card {
+    background: var(--clr-surface);
+    border: 1px solid var(--clr-border);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-md);
+    overflow: hidden;
+}
+
+.form-card-header {
+    padding: 24px 28px 20px;
+    border-bottom: 1px solid var(--clr-border);
+    background: var(--clr-bg);
+}
+
+.form-card-title {
+    font-size: 20px;
+    font-weight: 800;
+    color: var(--clr-text);
+    letter-spacing: -0.3px;
+}
+
+.form-card-subtitle {
+    font-size: 13px;
+    color: var(--clr-text-secondary);
+    margin-top: 4px;
+}
+
+/* The form itself — padded content area */
+.assignment-form {
+    padding: 24px 28px 28px;
+}
+
+/* Two-column row for title + subject on wider screens */
+.form-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+}
+
+/* Each label + input group */
+.form-group { margin-bottom: 18px; }
+
+.form-label {
+    display: block;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--clr-text);
+    margin-bottom: 6px;
+}
+
+/* Red asterisk on required fields */
+.required-star { color: #ef4444; margin-left: 2px; }
+
+/* "(optional)" hint in grey */
+.form-label-hint {
+    font-weight: 400;
+    color: var(--clr-text-muted);
+    font-size: 12px;
+}
+
+/* Input and textarea shared base */
+.form-input,
+.form-textarea {
+    width: 100%;
+    padding: 10px 14px;
+    border: 1px solid var(--clr-border);
+    border-radius: var(--radius-sm);
+    font-size: 14px;
+    font-family: inherit;
+    color: var(--clr-text);
+    background: var(--clr-surface);
+    transition: border-color 0.15s, box-shadow 0.15s;
+}
+/* Blue focus ring — visible when user clicks into the field */
+.form-input:focus,
+.form-textarea:focus {
+    outline: none;
+    border-color: var(--clr-accent);
+    box-shadow: 0 0 0 3px rgba(79,70,229,0.15);
+}
+.form-input::placeholder,
+.form-textarea::placeholder { color: var(--clr-text-muted); }
+
+.form-textarea { resize: vertical; min-height: 90px; }
+
+/* Date input — ensure it fills its container */
+.form-input-date { max-width: 240px; }
+
+/* Row of action buttons at the bottom of the form */
+.form-actions {
+    display: flex;
+    gap: 10px;
+    margin-top: 24px;
+    padding-top: 20px;
+    border-top: 1px solid var(--clr-border);
+}
+
+
+/* ============================================================
+   11. EMPTY STATE
+   Shown on the homepage when no assignments exist yet.
+   ============================================================ */
+.empty-state {
+    text-align: center;
+    padding: 72px 32px;
+    background: var(--clr-surface);
+    border: 2px dashed var(--clr-border);
+    border-radius: var(--radius-lg);
+}
+
+.empty-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 64px;
+    height: 64px;
+    background: var(--clr-bg);
+    border: 1px solid var(--clr-border);
+    border-radius: var(--radius-lg);
+    margin-bottom: 20px;
+    color: var(--clr-text-muted);
+}
+.empty-icon svg { width: 30px; height: 30px; }
+
+.empty-title {
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--clr-text);
+    margin-bottom: 8px;
+}
+
+.empty-text {
+    font-size: 14px;
+    color: var(--clr-text-secondary);
+    margin-bottom: 24px;
+    max-width: 340px;
+    margin-left: auto;
+    margin-right: auto;
+}
+
+
+/* ============================================================
+   12. RESPONSIVE OVERRIDES
+   @media (max-width: Npx) rules only apply when the viewport
+   is N pixels wide or narrower — i.e. on phones and small tablets.
+   ============================================================ */
+@media (max-width: 768px) {
+
+    /* Narrower horizontal padding on small screens */
+    .main-content { padding: 20px 16px 48px; }
+
+    /* Stat cards: 2 columns on tablets, 1 on phones (auto-fit handles it) */
+    .stat-grid { grid-template-columns: repeat(2, 1fr); gap: 12px; }
+
+    /* Page hero: stack title above button */
+    .page-hero { flex-direction: column; align-items: flex-start; }
+    .page-hero .btn { align-self: flex-start; }
+
+    /* Forms: single column on small screens */
+    .form-row { grid-template-columns: 1fr; gap: 0; }
+    .form-card-header,
+    .assignment-form { padding-left: 20px; padding-right: 20px; }
+
+    /* Form date input — full width on mobile */
+    .form-input-date { max-width: 100%; }
+
+    /* Stack form action buttons */
+    .form-actions { flex-direction: column; }
+    .form-actions .btn { width: 100%; justify-content: center; }
+
+    /* Table text smaller */
+    .assignments-table { font-size: 13px; }
+    .assignments-table thead th,
+    .assignments-table tbody td { padding: 11px 12px; }
+
+    /* Hide the description subtitle in table rows — saves space */
+    .assignment-desc { display: none; }
+}
+
+@media (max-width: 480px) {
+    /* Single column stat grid on phones */
+    .stat-grid { grid-template-columns: 1fr; }
+
+    /* Hide "Dashboard" nav text link to save space */
+    .nav-link:not(.nav-link-cta) { display: none; }
+}

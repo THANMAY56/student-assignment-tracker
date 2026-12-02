@@ -1,0 +1,197 @@
+{% extends "base.html" %}
+{% block title %}— Dashboard{% endblock %}
+
+{% block content %}
+
+{# ── PAGE HEADER ───────────────────────────────────────────── #}
+<div class="page-hero">
+    <div>
+        <h1 class="page-title">My Assignments</h1>
+        <p class="page-subtitle">Track your deadlines and stay on top of your work.</p>
+    </div>
+    <a href="{{ url_for('add') }}" class="btn btn-primary">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
+             stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"
+             aria-hidden="true" class="btn-icon">
+            <line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>
+        </svg>
+        New Assignment
+    </a>
+</div>
+
+{# ── STAT CARDS ────────────────────────────────────────────── #}
+{#
+  stats is a Python dict passed from app.py's index() route.
+  stats["total"], stats["pending"], stats["completed"], stats["overdue"]
+  are integer values calculated in Python before the template is rendered.
+  We access them here with stats["key"] exactly like a Python dictionary.
+#}
+<div class="stat-grid">
+    <div class="stat-card">
+        <div class="stat-icon stat-icon-blue">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                 stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+                 aria-hidden="true">
+                <path d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2"/>
+                <rect x="9" y="3" width="6" height="4" rx="1"/>
+            </svg>
+        </div>
+        <div class="stat-body">
+            <span class="stat-number">{{ stats["total"] }}</span>
+            <span class="stat-label">Total</span>
+        </div>
+    </div>
+
+    <div class="stat-card">
+        <div class="stat-icon stat-icon-amber">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                 stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+                 aria-hidden="true">
+                <circle cx="12" cy="12" r="10"/>
+                <polyline points="12 6 12 12 16 14"/>
+            </svg>
+        </div>
+        <div class="stat-body">
+            <span class="stat-number">{{ stats["pending"] }}</span>
+            <span class="stat-label">Pending</span>
+        </div>
+    </div>
+
+    <div class="stat-card">
+        <div class="stat-icon stat-icon-green">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                 stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+                 aria-hidden="true">
+                <path d="M22 11.08V12a10 10 0 11-5.93-9.14"/>
+                <polyline points="22 4 12 14.01 9 11.01"/>
+            </svg>
+        </div>
+        <div class="stat-body">
+            <span class="stat-number">{{ stats["completed"] }}</span>
+            <span class="stat-label">Completed</span>
+        </div>
+    </div>
+
+    <div class="stat-card">
+        <div class="stat-icon stat-icon-red">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                 stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+                 aria-hidden="true">
+                <circle cx="12" cy="12" r="10"/>
+                <line x1="12" y1="8" x2="12" y2="12"/>
+                <line x1="12" y1="16" x2="12.01" y2="16"/>
+            </svg>
+        </div>
+        <div class="stat-body">
+            <span class="stat-number {% if stats["overdue"] > 0 %}stat-overdue{% endif %}">
+                {{ stats["overdue"] }}
+            </span>
+            <span class="stat-label">Overdue</span>
+        </div>
+    </div>
+</div>
+
+{# ── ASSIGNMENTS TABLE OR EMPTY STATE ─────────────────────── #}
+{% if assignments %}
+
+<div class="card">
+    <div class="card-header">
+        <h2 class="card-title">All Assignments</h2>
+        <span class="card-count">{{ stats["total"] }} item{{ "s" if stats["total"] != 1 else "" }}</span>
+    </div>
+
+    <div class="table-scroll">
+        <table class="assignments-table">
+            <thead>
+                <tr>
+                    <th>Assignment</th>
+                    <th>Subject</th>
+                    <th>Due Date</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for a in assignments %}
+                {#
+                  Build the row class conditionally:
+                    row-done     → status is "done"
+                    row-overdue  → still pending but due date is in the past
+                  today is the YYYY-MM-DD string passed from app.py.
+                  String comparison works here because YYYY-MM-DD sorts correctly.
+                #}
+                <tr class="{% if a['status'] == 'done' %}row-done{% elif a['due_date'] < today and a['status'] != 'done' %}row-overdue{% endif %}">
+
+                    {# Title + optional description shown as subtitle #}
+                    <td class="td-title-cell">
+                        <span class="assignment-title">{{ a["title"] }}</span>
+                        {% if a["description"] %}
+                        <span class="assignment-desc">{{ a["description"] }}</span>
+                        {% endif %}
+                    </td>
+
+                    <td>
+                        <span class="subject-tag">{{ a["subject"] }}</span>
+                    </td>
+
+                    <td class="td-date {% if a['due_date'] < today and a['status'] != 'done' %}date-overdue{% endif %}">
+                        {{ a["due_date"] }}
+                    </td>
+
+                    {#
+                      Status badge: class is built from the status value.
+                      "badge badge-pending" or "badge badge-done".
+                      CSS gives each a different colour.
+                    #}
+                    <td>
+                        <span class="badge badge-{{ a['status'] }}">
+                            {{ a["status"] | capitalize }}
+                        </span>
+                    </td>
+
+                    <td class="td-actions">
+                        <a href="{{ url_for('edit', assignment_id=a['id']) }}"
+                           class="btn btn-sm btn-ghost">Edit</a>
+
+                        {% if a["status"] != "done" %}
+                        <form action="{{ url_for('complete_assignment', assignment_id=a['id']) }}"
+                              method="POST" style="display:inline;">
+                            <button type="submit" class="btn btn-sm btn-success">Done</button>
+                        </form>
+                        {% endif %}
+
+                        <form action="{{ url_for('delete_assignment', assignment_id=a['id']) }}"
+                              method="POST" style="display:inline;">
+                            <button type="submit" class="btn btn-sm btn-danger"
+                                    onclick="return confirm('Delete this assignment?')">Delete</button>
+                        </form>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+{% else %}
+
+{# Empty state — shown when the database table has no rows #}
+<div class="empty-state">
+    <div class="empty-icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
+             stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"
+             aria-hidden="true">
+            <path d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2"/>
+            <rect x="9" y="3" width="6" height="4" rx="1"/>
+            <line x1="9" y1="12" x2="15" y2="12"/>
+            <line x1="9" y1="16" x2="13" y2="16"/>
+        </svg>
+    </div>
+    <h3 class="empty-title">No assignments yet</h3>
+    <p class="empty-text">Add your first assignment to start tracking your deadlines.</p>
+    <a href="{{ url_for('add') }}" class="btn btn-primary">+ Add Assignment</a>
+</div>
+
+{% endif %}
+
+{% endblock %}
