@@ -40,7 +40,7 @@ assignment_tracker/
 1. Clone the repository:
 
 ```bash
-git clone YOUR_REPOSITORY_URL
+git clone https://github.com/THANMAY56/student-assignment-tracker
 ```
 
 2. Go to the project folder by typing:
